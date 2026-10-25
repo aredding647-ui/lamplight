@@ -1,0 +1,19 @@
+WEBSITE 5: what changed
+
+practice.html
+  New "I don't know this yet" button under every practice question.
+  It shows the short version first: the right answer and a one-line explanation.
+  "Still don't get it" then opens the in-depth version: the big idea, how it works,
+  an everyday example, things that are easy to mix up, and a memory hook.
+  "Still don't get it" also appears after a wrong answer.
+  Pressing "I don't know" counts as a miss, but takes off half as much SmartScore as a wrong guess.
+
+data/lessons.js (new file)
+  In-depth lessons for all 246 skills across your 5 units, written from your lecture notes.
+
+How to upload
+  1. Go to github.com/aredding647-ui/lamplight
+  2. Add file > Upload files
+  3. Drag in practice.html AND the data folder from this folder (not this text file).
+  4. Commit message: website version 5
+  5. Click Commit changes. The live site updates in about a minute.

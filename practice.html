@@ -101,6 +101,20 @@
   .fb p { margin: 0; color: var(--ink-2); font-size: 15.5px; }
   .fb .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
   .fb .hand { font-size: 22px; color: var(--muted); }
+  .dunno-q { background: none; border: 2px dashed var(--line); color: var(--ink-2); border-radius: 12px; padding: 10px 14px; font: 700 14.5px var(--font-body); cursor: pointer; }
+  .dunno-q:hover { border-color: var(--ink); color: var(--ink); }
+  .fb.learnit { background: color-mix(in srgb, var(--hl-blue) 18%, var(--card)); border-color: var(--ink); }
+  .fb.learnit h3 { color: var(--ink); }
+  .fb .lbl { font: 700 11.5px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .deep { display: grid; gap: 16px; margin-top: 4px; padding-top: 16px; border-top: 2px dashed var(--line); }
+  .deep:empty { display: none; }
+  .deep h4 { margin: 0 0 6px; font: 700 12px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .deep p { margin: 0 0 8px; color: var(--ink); font-size: 16px; line-height: 1.65; }
+  .deep ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: var(--ink); font-size: 15.5px; line-height: 1.55; }
+  .deep .hook { padding: 12px 14px; border-radius: 12px; background: var(--hl-yellow); color: #141414; font-weight: 700; font-size: 15.5px; }
+  .deep table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  .deep td { padding: 7px 8px; border-bottom: 1.5px dashed var(--line); vertical-align: top; color: var(--ink); }
+  .deep td:first-child { font-weight: 700; width: 38%; }
 
   /* sidebar */
   .side { display: grid; gap: 12px; position: sticky; top: 110px; }
@@ -193,6 +207,7 @@
 
 <script src="data/units.js"></script>
 <script src="js/banks.js"></script>
+<script src="data/lessons.js"></script>
 <script src="js/account.js"></script>
 <script>
   /* tell the tab bar which unit we're in, before it draws */
@@ -268,7 +283,7 @@
     let h = '<div class="qtop"><span class="qtype"><i></i>' + TYPE_NAMES[Q.type] + '</span><button class="learn" type="button" id="learnBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/></svg>Learn with an example</button></div>';
     if (Q.passage) h += '<div class="passage">' + esc(Q.passage) + '</div>';
     h += '<p class="prompt">' + esc(Q.prompt) + '</p><div id="area"></div>';
-    h += '<div class="qfoot"><button class="btn btn-yellow" type="button" id="submit">Submit</button><span class="hint" id="hint"></span></div><div id="fbwrap"></div>';
+    h += '<div class="qfoot"><button class="btn btn-yellow" type="button" id="submit">Submit</button><button class="dunno-q" type="button" id="dunnoBtn">I don\'t know this yet</button><span class="hint" id="hint"></span></div><div id="fbwrap"></div>';
     C.innerHTML = h;
     const A = $('#area');
     const t = Q.type;
@@ -400,16 +415,62 @@
     const log = (() => { try { return JSON.parse(localStorage.getItem('lamplight:log') || '[]'); } catch (e) { return []; } })();
     log.push({ t: Date.now(), s: ctx.skill.id, ok, q: ctx.skill.questions.indexOf(Q) }); try { localStorage.setItem('lamplight:log', JSON.stringify(log.slice(-3000))); } catch (e) {}
     setScore(pr.score); $('#stQ').textContent = pr.answered; renderUpNext();
-    $('#submit').hidden = true; $('#hint').textContent = '';
+    $('#submit').hidden = true; $('#hint').textContent = ''; if ($('#dunnoBtn')) $('#dunnoBtn').hidden = true;
     const fb = $('#fbwrap');
     if (ok) {
       fb.innerHTML = '<div class="fb ok"><h3>' + tick + 'Nice. +' + (pr.score - before) + '</h3><p>' + esc(Q.explanation) + '</p><div class="row"><span class="hand">keep the streak going</span><button class="btn btn-small" type="button" id="nextBtn">Next question</button></div></div>';
     } else {
-      fb.innerHTML = '<div class="fb no"><h3>' + cross + 'Not quite</h3><p>The correct answer is <span class="ans">' + esc(answerText()) + '</span></p><p>' + esc(Q.explanation) + '</p><div class="row"><span class="hand">read it once more, then go again</span><button class="btn btn-small" type="button" id="nextBtn">Got it</button></div></div>';
+      fb.innerHTML = '<div class="fb no"><h3>' + cross + 'Not quite</h3><p>The correct answer is <span class="ans">' + esc(answerText()) + '</span></p><p>' + esc(Q.explanation) + '</p><div class="row"><button class="btn btn-small" type="button" id="deeperBtn">Still don\'t get it</button><button class="btn btn-small btn-yellow" type="button" id="nextBtn">Got it</button></div><div class="deep" id="deep"></div></div>';
     }
     $('#nextBtn').focus({ preventScroll: true });
     $('#nextBtn').addEventListener('click', () => { if (pr.score >= 100 && before < 100) showMastered(false); else next(); });
   }
+
+  /* ---------- "I don't know this yet": short version first, then in depth ---------- */
+  function dunno() {
+    if (locked) return;
+    locked = true; markUp(false);
+    const all = P(); const pr = all[ctx.skill.id] || { score: 0, answered: 0, correct: 0, seconds: 0 };
+    const before = pr.score;
+    /* counts as a miss, but a gentler one than a wrong guess */
+    pr.score = Math.max(0, pr.score - Math.ceil((before - gain(before, false)) / 2)); pr.answered++;
+    pr.seconds = (pr.seconds || 0) + secs; secs = 0; pr.last = Date.now();
+    pr.missed = pr.missed || {}; const k = ctx.skill.questions.indexOf(Q); pr.missed[k] = (pr.missed[k] || 0) + 1;
+    all[ctx.skill.id] = pr; window.Lamplight.saveProgress(all);
+    const log = (() => { try { return JSON.parse(localStorage.getItem('lamplight:log') || '[]'); } catch (e) { return []; } })();
+    log.push({ t: Date.now(), s: ctx.skill.id, ok: false, dunno: true, q: k }); try { localStorage.setItem('lamplight:log', JSON.stringify(log.slice(-3000))); } catch (e) {}
+    setScore(pr.score); $('#stQ').textContent = pr.answered; renderUpNext();
+    $('#submit').hidden = true; $('#dunnoBtn').hidden = true; $('#hint').textContent = '';
+    $('#fbwrap').innerHTML = '<div class="fb learnit"><h3>Let\'s work through it</h3><span class="lbl">The short version</span>' +
+      '<p>The answer is <span class="ans">' + esc(answerText()) + '</span></p><p>' + esc(Q.explanation) + '</p>' +
+      '<div class="row"><button class="btn btn-small" type="button" id="deeperBtn">Still don\'t get it</button><button class="btn btn-small btn-yellow" type="button" id="nextBtn">Got it, next question</button></div><div class="deep" id="deep"></div></div>';
+    $('#nextBtn').focus({ preventScroll: true });
+    $('#nextBtn').addEventListener('click', () => next());
+  }
+  function deepHTML() {
+    const L = (window.LAMPLIGHT_LESSONS || {})[ctx.skill.id];
+    let h = '<span class="lbl">In depth: ' + esc(ctx.skill.name) + '</span>';
+    if (L) {
+      if (L.big) h += '<div><h4>The big idea</h4><p>' + esc(L.big) + '</p></div>';
+      if (L.explain && L.explain.length) h += '<div><h4>How it works</h4>' + L.explain.map(x => '<p>' + esc(x) + '</p>').join('') + '</div>';
+      if (L.example) h += '<div><h4>An everyday example</h4><p>' + esc(L.example) + '</p></div>';
+      if (L.mixups && L.mixups.length) h += '<div><h4>Easy to mix up</h4><ul>' + L.mixups.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
+      if (L.remember) h += '<div class="hook">Remember it: ' + esc(L.remember) + '</div>';
+    } else {
+      /* no written lesson yet: build one from the skill, the week and a worked example */
+      h += '<div><h4>The big idea</h4><p>' + esc(ctx.skill.summary || '') + '</p>' + (ctx.week.summary ? '<p>' + esc(ctx.week.summary) + '</p>' : '') + '</div>';
+      const terms = ctx.skill.questions.filter(q => q.type === 'match').flatMap(q => q.pairs);
+      if (terms.length) h += '<div><h4>Key terms</h4><table>' + terms.slice(0, 8).map(t => '<tr><td>' + esc(t[0]) + '</td><td>' + esc(t[1]) + '</td></tr>').join('') + '</table></div>';
+      const ex = ctx.skill.questions.find(q => q !== Q && (q.type === 'mc' || q.type === 'case'));
+      if (ex) h += '<div><h4>A worked example</h4><p>' + esc(ex.passage ? ex.passage + ' ' : '') + esc(ex.prompt) + '</p><p><b>' + esc(ex.options[ex.answer]) + '.</b> ' + esc(ex.explanation) + '</p></div>';
+    }
+    return h;
+  }
+  document.addEventListener('click', e => {
+    if (e.target.closest('#dunnoBtn')) { dunno(); return; }
+    const d = e.target.closest('#deeperBtn');
+    if (d) { const box = $('#deep'); box.innerHTML = deepHTML(); d.hidden = true; box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  });
 
   const tick = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const cross = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';

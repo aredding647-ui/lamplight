@@ -101,6 +101,16 @@
   .fb p { margin: 0; color: var(--ink-2); font-size: 15.5px; }
   .fb .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
   .fb .hand { font-size: 22px; color: var(--muted); }
+  .gl { all: unset; cursor: help; border-bottom: 2px dotted color-mix(in srgb, var(--ink) 45%, transparent); text-decoration: none; }
+  .gl:hover, .gl:focus-visible { background: color-mix(in srgb, var(--hl-yellow) 55%, transparent); border-bottom-color: var(--ink); border-radius: 3px; }
+  .glpop { position: absolute; z-index: 80; width: min(320px, calc(100vw - 24px)); background: var(--card); color: var(--ink); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 0 5px 0 var(--shadow); padding: 12px 14px; font: 500 14.5px/1.5 var(--font-body); }
+  .glpop b { display: block; font: 800 16px var(--font-display); letter-spacing: -0.01em; margin-bottom: 3px; }
+  .glpop p { margin: 0; color: var(--ink-2); }
+  .glpop button { position: absolute; top: 6px; right: 8px; border: 0; background: none; font-size: 18px; line-height: 1; color: var(--muted); cursor: pointer; padding: 4px; }
+  .learn.revise { margin-left: 8px; }
+  .qtop .learn:not(.revise) { margin-left: auto; }
+  .learn.revise[aria-pressed="true"] { background: var(--hl-green); color: #141414; border-color: var(--ink); }
+  .relchip { font: 700 11.5px var(--font-body); padding: 4px 9px; border-radius: 99px; border: 1.5px solid var(--line); color: var(--ink-2); background: var(--paper); max-width: 46ch; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-right: auto; margin-left: 8px; }
   .dunno-q { background: none; border: 2px dashed var(--line); color: var(--ink-2); border-radius: 12px; padding: 10px 14px; font: 700 14.5px var(--font-body); cursor: pointer; }
   .dunno-q:hover { border-color: var(--ink); color: var(--ink); }
   .fb.learnit { background: color-mix(in srgb, var(--hl-blue) 18%, var(--card)); border-color: var(--ink); }
@@ -208,6 +218,7 @@
 <script src="data/units.js"></script>
 <script src="js/banks.js"></script>
 <script src="data/lessons.js"></script>
+<script src="data/glossary.js"></script>
 <script src="js/account.js"></script>
 <script>
   /* tell the tab bar which unit we're in, before it draws */
@@ -230,7 +241,7 @@
   }
   function firstSkill() { const u = UNITS[Object.keys(UNITS)[0]]; return u && u.weekList[0].skills[0].id; }
 
-  let ctx, bank, qi, Q, state, answered, secs, timer, locked;
+  let ctx, bank, qi, Q, state, answered, secs, timer, locked, curSk, curWk, sess;
   const P = () => window.Lamplight.progress();
 
   function start() {
@@ -246,7 +257,7 @@
     document.title = ctx.skill.name + ' · Lamplight';
     const pr = P()[ctx.skill.id] || { score: 0, answered: 0, correct: 0, seconds: 0 };
     answered = 0; secs = 0;
-    bank = shuffle(ctx.skill.questions.map((q, i) => i)); qi = 0;
+    sess = { n: 0, shown: new Set(), retry: [] };
     setScore(pr.score, false);
     $('#stQ').textContent = pr.answered || 0;
     renderUpNext();
@@ -275,14 +286,59 @@
     if (animate) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
   }
 
+  /* ---------- choosing questions: right answers are retired, misses come back, then related skills ---------- */
+  const QKEY = 'lamplight:qstate';
+  function qs() { try { return JSON.parse(localStorage.getItem(QKEY) || '{}'); } catch (e) { return {}; } }
+  function markQ(sk, i, ok) {
+    const o = qs(), r = o[sk.id] = o[sk.id] || { right: {}, wrong: {} };
+    if (ok) r.right[i] = Date.now(); else r.wrong[i] = (r.wrong[i] || 0) + 1;
+    try { localStorage.setItem(QKEY, JSON.stringify(o)); } catch (e) {}
+  }
+  function queueRetry(i) {
+    const key = curSk.id + '#' + i; sess.tries = sess.tries || {};
+    sess.tries[key] = (sess.tries[key] || 0) + 1;
+    if (sess.tries[key] <= 2) sess.retry.push({ sk: curSk, wk: curWk, i, at: sess.n + 2 + sess.tries[key] * 2 });
+  }
+  /* this skill, then the rest of its week, then the weeks either side */
+  function nearby() {
+    const W = ctx.unit.weekList, wi = W.indexOf(ctx.week), out = [{ sk: ctx.skill, wk: ctx.week }];
+    ctx.week.skills.forEach(sk => { if (sk !== ctx.skill) out.push({ sk, wk: ctx.week }); });
+    [wi - 1, wi + 1].forEach(j => { if (W[j]) W[j].skills.forEach(sk => out.push({ sk, wk: W[j] })); });
+    return out;
+  }
+  function choose() {
+    sess.n++;
+    const due = sess.lastWasRetry ? -1 : sess.retry.findIndex(r => r.at <= sess.n);
+    if (due > -1) { sess.lastWasRetry = true; return sess.retry.splice(due, 1)[0]; }
+    sess.lastWasRetry = false;
+    if (sess.revise) {
+      let pool = ctx.skill.questions.map((q, i) => i).filter(i => !sess.shown.has(ctx.skill.id + '#' + i) && !sess.retry.some(r => r.sk === ctx.skill && r.i === i));
+      if (!pool.length) { ctx.skill.questions.forEach((q, i) => sess.shown.delete(ctx.skill.id + '#' + i)); pool = ctx.skill.questions.map((q, i) => i); }
+      return { sk: ctx.skill, wk: ctx.week, i: pool[Math.floor(Math.random() * pool.length)] };
+    }
+    const o = qs(), list = nearby();
+    const waiting = (sk, i) => sess.retry.some(r => r.sk === sk && r.i === i);
+    for (const { sk, wk } of list) {
+      const fresh = sk.questions.map((q, i) => i).filter(i => !(o[sk.id] && o[sk.id].right && o[sk.id].right[i] != null) && !sess.shown.has(sk.id + '#' + i) && !waiting(sk, i));
+      if (fresh.length) return { sk, wk, i: fresh[Math.floor(Math.random() * fresh.length)] };
+    }
+    /* everything nearby has been answered right: bring back the ones answered longest ago */
+    const old = [];
+    list.forEach(({ sk, wk }) => sk.questions.forEach((q, i) => { if (!sess.shown.has(sk.id + '#' + i) && !waiting(sk, i)) old.push({ sk, wk, i, t: (o[sk.id] && o[sk.id].right && o[sk.id].right[i]) || 0 }); }));
+    if (!old.length) { if (sess.retry.length) { sess.lastWasRetry = true; return sess.retry.shift(); } sess.shown.clear(); return choose(); }
+    old.sort((a, b) => a.t - b.t);
+    return old[0];
+  }
+
   /* ---------- next question ---------- */
   function next() {
-    if (qi >= bank.length) { bank = shuffle(bank); qi = 0; }
-    Q = ctx.skill.questions[bank[qi++]]; locked = false; state = {};
+    const pick = choose(); curSk = pick.sk; curWk = pick.wk || ctx.week; Q = curSk.questions[pick.i]; locked = false; state = {};
+    sess.shown.add(curSk.id + '#' + pick.i);
+    $('#qcard').dataset.q = curSk.id + '#' + pick.i;
     const C = $('#qcard');
-    let h = '<div class="qtop"><span class="qtype"><i></i>' + TYPE_NAMES[Q.type] + '</span><button class="learn" type="button" id="learnBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/></svg>Learn with an example</button></div>';
-    if (Q.passage) h += '<div class="passage">' + esc(Q.passage) + '</div>';
-    h += '<p class="prompt">' + esc(Q.prompt) + '</p><div id="area"></div>';
+    let h = '<div class="qtop"><span class="qtype"><i></i>' + TYPE_NAMES[Q.type] + '</span>' + (curSk !== ctx.skill ? '<span class="relchip" title="A question from a related skill">Related: ' + esc(curSk.name) + '</span>' : '') + '<button class="learn" type="button" id="learnBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/></svg>Learn with an example</button><button class="learn revise" type="button" id="reviseBtn" aria-pressed="' + !!sess.revise + '" title="Go over this skill\'s questions again, including ones you got right">' + (sess.revise ? 'Revising: on' : 'Revise') + '</button></div>';
+    if (Q.passage) h += '<div class="passage">' + gl(Q.passage, true) + '</div>';
+    h += '<p class="prompt">' + gl(Q.prompt, true) + '</p><div id="area"></div>';
     h += '<div class="qfoot"><button class="btn btn-yellow" type="button" id="submit">Submit</button><button class="dunno-q" type="button" id="dunnoBtn">I don\'t know this yet</button><span class="hint" id="hint"></span></div><div id="fbwrap"></div>';
     C.innerHTML = h;
     const A = $('#area');
@@ -321,6 +377,7 @@
     }
     $('#submit').addEventListener('click', submit);
     $('#learnBtn').addEventListener('click', learn);
+    $('#reviseBtn').addEventListener('click', () => { sess.revise = !sess.revise; sess.shown.clear(); sess.retry = []; next(); });
   }
 
   /* match */
@@ -410,21 +467,68 @@
     const before = pr.score;
     pr.score = gain(pr.score, ok); pr.answered++; if (ok) pr.correct++;
     pr.seconds = (pr.seconds || 0) + secs; secs = 0; pr.last = Date.now();
-    pr.missed = pr.missed || {}; if (!ok) { const k = ctx.skill.questions.indexOf(Q); pr.missed[k] = (pr.missed[k] || 0) + 1; }
+    const qIdx = curSk.questions.indexOf(Q); markQ(curSk, qIdx, ok);
+    if (!ok) queueRetry(qIdx);
+    pr.missed = pr.missed || {}; if (!ok && curSk === ctx.skill) pr.missed[qIdx] = (pr.missed[qIdx] || 0) + 1;
     all[ctx.skill.id] = pr; window.Lamplight.saveProgress(all);
     const log = (() => { try { return JSON.parse(localStorage.getItem('lamplight:log') || '[]'); } catch (e) { return []; } })();
-    log.push({ t: Date.now(), s: ctx.skill.id, ok, q: ctx.skill.questions.indexOf(Q) }); try { localStorage.setItem('lamplight:log', JSON.stringify(log.slice(-3000))); } catch (e) {}
+    log.push({ t: Date.now(), s: curSk.id, ok, q: qIdx, via: curSk !== ctx.skill ? ctx.skill.id : undefined }); try { localStorage.setItem('lamplight:log', JSON.stringify(log.slice(-3000))); } catch (e) {}
     setScore(pr.score); $('#stQ').textContent = pr.answered; renderUpNext();
     $('#submit').hidden = true; $('#hint').textContent = ''; if ($('#dunnoBtn')) $('#dunnoBtn').hidden = true;
     const fb = $('#fbwrap');
     if (ok) {
-      fb.innerHTML = '<div class="fb ok"><h3>' + tick + 'Nice. +' + (pr.score - before) + '</h3><p>' + esc(Q.explanation) + '</p><div class="row"><span class="hand">keep the streak going</span><button class="btn btn-small" type="button" id="nextBtn">Next question</button></div></div>';
+      fb.innerHTML = '<div class="fb ok"><h3>' + tick + 'Nice. +' + (pr.score - before) + '</h3><p>' + gl(Q.explanation) + '</p><div class="row"><span class="hand">keep the streak going</span><button class="btn btn-small" type="button" id="nextBtn">Next question</button></div></div>';
     } else {
-      fb.innerHTML = '<div class="fb no"><h3>' + cross + 'Not quite</h3><p>The correct answer is <span class="ans">' + esc(answerText()) + '</span></p><p>' + esc(Q.explanation) + '</p><div class="row"><button class="btn btn-small" type="button" id="deeperBtn">Still don\'t get it</button><button class="btn btn-small btn-yellow" type="button" id="nextBtn">Got it</button></div><div class="deep" id="deep"></div></div>';
+      fb.innerHTML = '<div class="fb no"><h3>' + cross + 'Not quite</h3><p>The correct answer is <span class="ans">' + esc(answerText()) + '</span></p><p>' + gl(Q.explanation) + '</p><div class="row"><button class="btn btn-small" type="button" id="deeperBtn">Still don\'t get it</button><button class="btn btn-small btn-yellow" type="button" id="nextBtn">Got it</button></div><div class="deep" id="deep"></div></div>';
     }
     $('#nextBtn').focus({ preventScroll: true });
     $('#nextBtn').addEventListener('click', () => { if (pr.score >= 100 && before < 100) showMastered(false); else next(); });
   }
+
+  /* ---------- clickable word definitions ---------- */
+  let GL = null;
+  function glIndex() {
+    const code = ctx.unit.code;
+    if (GL && GL.code === code) return GL;
+    const list = (window.LAMPLIGHT_GLOSSARY || {})[code] || [];
+    const forms = [];
+    list.forEach((e, i) => [e.term].concat(e.aliases || []).forEach(f => { if (f && f.length > 2) forms.push({ f: esc(f), i }); }));
+    forms.sort((a, b) => b.f.length - a.f.length);
+    const byForm = {}; forms.forEach(x => { byForm[x.f.toLowerCase()] = x.i; });
+    const rx = forms.length ? new RegExp('(?<![A-Za-z0-9])(' + forms.map(x => x.f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![A-Za-z0-9])', 'gi') : null;
+    GL = { code, list, byForm, rx };
+    return GL;
+  }
+  /* escape text, then underline glossary terms (first time each appears). Before answering, skip anything that would reveal the answer. */
+  function gl(text, beforeAnswer) {
+    const out = esc(text), G = glIndex();
+    if (!G.rx) return out;
+    let ban = null;
+    if (beforeAnswer) { const a = norm(answerText()); ban = e => { const forms = [e.term].concat(e.aliases || []).map(norm); return forms.some(f => f && (a.includes(f) || f.includes(a))) || (a.length > 3 && norm(e.def).includes(a)); }; }
+    const seen = new Set();
+    return out.replace(/(<[^>]*>)|([^<]+)/g, (m, tag, txt) => tag ? tag : txt.replace(G.rx, w => {
+      const i = G.byForm[w.toLowerCase()]; if (i == null || seen.has(i)) return w;
+      const e = G.list[i]; if (ban && ban(e)) return w;
+      seen.add(i); return '<button type="button" class="gl" data-gl="' + i + '">' + w + '</button>';
+    }));
+  }
+  function glClose() { const p = document.getElementById('glpop'); if (p) p.remove(); }
+  function glOpen(btn) {
+    glClose();
+    const e = glIndex().list[+btn.dataset.gl]; if (!e) return;
+    const pop = document.createElement('div'); pop.className = 'glpop'; pop.id = 'glpop'; pop.setAttribute('role', 'dialog');
+    pop.innerHTML = '<button type="button" aria-label="Close" data-glclose>×</button><b>' + esc(e.term) + '</b><p>' + esc(e.def) + '</p>';
+    document.body.appendChild(pop);
+    const r = btn.getBoundingClientRect(), w = pop.offsetWidth;
+    let left = r.left + window.scrollX + r.width / 2 - w / 2;
+    left = Math.max(window.scrollX + 12, Math.min(left, window.scrollX + document.documentElement.clientWidth - w - 12));
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + window.scrollY + 8) + 'px';
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.gl'); if (b) { e.preventDefault(); e.stopPropagation(); glOpen(b); return; }
+    if (e.target.closest('[data-glclose]') || !e.target.closest('#glpop')) glClose();
+  }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') glClose(); });
 
   /* ---------- "I don't know this yet": short version first, then in depth ---------- */
   function dunno() {
@@ -435,34 +539,35 @@
     /* counts as a miss, but a gentler one than a wrong guess */
     pr.score = Math.max(0, pr.score - Math.ceil((before - gain(before, false)) / 2)); pr.answered++;
     pr.seconds = (pr.seconds || 0) + secs; secs = 0; pr.last = Date.now();
-    pr.missed = pr.missed || {}; const k = ctx.skill.questions.indexOf(Q); pr.missed[k] = (pr.missed[k] || 0) + 1;
+    const k = curSk.questions.indexOf(Q); markQ(curSk, k, false); queueRetry(k);
+    pr.missed = pr.missed || {}; if (curSk === ctx.skill) pr.missed[k] = (pr.missed[k] || 0) + 1;
     all[ctx.skill.id] = pr; window.Lamplight.saveProgress(all);
     const log = (() => { try { return JSON.parse(localStorage.getItem('lamplight:log') || '[]'); } catch (e) { return []; } })();
-    log.push({ t: Date.now(), s: ctx.skill.id, ok: false, dunno: true, q: k }); try { localStorage.setItem('lamplight:log', JSON.stringify(log.slice(-3000))); } catch (e) {}
+    log.push({ t: Date.now(), s: curSk.id, ok: false, dunno: true, q: k, via: curSk !== ctx.skill ? ctx.skill.id : undefined }); try { localStorage.setItem('lamplight:log', JSON.stringify(log.slice(-3000))); } catch (e) {}
     setScore(pr.score); $('#stQ').textContent = pr.answered; renderUpNext();
     $('#submit').hidden = true; $('#dunnoBtn').hidden = true; $('#hint').textContent = '';
     $('#fbwrap').innerHTML = '<div class="fb learnit"><h3>Let\'s work through it</h3><span class="lbl">The short version</span>' +
-      '<p>The answer is <span class="ans">' + esc(answerText()) + '</span></p><p>' + esc(Q.explanation) + '</p>' +
+      '<p>The answer is <span class="ans">' + esc(answerText()) + '</span></p><p>' + gl(Q.explanation) + '</p>' +
       '<div class="row"><button class="btn btn-small" type="button" id="deeperBtn">Still don\'t get it</button><button class="btn btn-small btn-yellow" type="button" id="nextBtn">Got it, next question</button></div><div class="deep" id="deep"></div></div>';
     $('#nextBtn').focus({ preventScroll: true });
     $('#nextBtn').addEventListener('click', () => next());
   }
   function deepHTML() {
-    const L = (window.LAMPLIGHT_LESSONS || {})[ctx.skill.id];
-    let h = '<span class="lbl">In depth: ' + esc(ctx.skill.name) + '</span>';
+    const L = (window.LAMPLIGHT_LESSONS || {})[curSk.id];
+    let h = '<span class="lbl">In depth: ' + esc(curSk.name) + '</span>';
     if (L) {
-      if (L.big) h += '<div><h4>The big idea</h4><p>' + esc(L.big) + '</p></div>';
-      if (L.explain && L.explain.length) h += '<div><h4>How it works</h4>' + L.explain.map(x => '<p>' + esc(x) + '</p>').join('') + '</div>';
-      if (L.example) h += '<div><h4>An everyday example</h4><p>' + esc(L.example) + '</p></div>';
-      if (L.mixups && L.mixups.length) h += '<div><h4>Easy to mix up</h4><ul>' + L.mixups.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
-      if (L.remember) h += '<div class="hook">Remember it: ' + esc(L.remember) + '</div>';
+      if (L.big) h += '<div><h4>The big idea</h4><p>' + gl(L.big) + '</p></div>';
+      if (L.explain && L.explain.length) h += '<div><h4>How it works</h4>' + L.explain.map(x => '<p>' + gl(x) + '</p>').join('') + '</div>';
+      if (L.example) h += '<div><h4>An everyday example</h4><p>' + gl(L.example) + '</p></div>';
+      if (L.mixups && L.mixups.length) h += '<div><h4>Easy to mix up</h4><ul>' + L.mixups.map(x => '<li>' + gl(x) + '</li>').join('') + '</ul></div>';
+      if (L.remember) h += '<div class="hook">Remember it: ' + gl(L.remember) + '</div>';
     } else {
       /* no written lesson yet: build one from the skill, the week and a worked example */
-      h += '<div><h4>The big idea</h4><p>' + esc(ctx.skill.summary || '') + '</p>' + (ctx.week.summary ? '<p>' + esc(ctx.week.summary) + '</p>' : '') + '</div>';
-      const terms = ctx.skill.questions.filter(q => q.type === 'match').flatMap(q => q.pairs);
+      h += '<div><h4>The big idea</h4><p>' + gl(curSk.summary || '') + '</p>' + (curWk.summary ? '<p>' + esc(curWk.summary) + '</p>' : '') + '</div>';
+      const terms = curSk.questions.filter(q => q.type === 'match').flatMap(q => q.pairs);
       if (terms.length) h += '<div><h4>Key terms</h4><table>' + terms.slice(0, 8).map(t => '<tr><td>' + esc(t[0]) + '</td><td>' + esc(t[1]) + '</td></tr>').join('') + '</table></div>';
-      const ex = ctx.skill.questions.find(q => q !== Q && (q.type === 'mc' || q.type === 'case'));
-      if (ex) h += '<div><h4>A worked example</h4><p>' + esc(ex.passage ? ex.passage + ' ' : '') + esc(ex.prompt) + '</p><p><b>' + esc(ex.options[ex.answer]) + '.</b> ' + esc(ex.explanation) + '</p></div>';
+      const ex = curSk.questions.find(q => q !== Q && (q.type === 'mc' || q.type === 'case'));
+      if (ex) h += '<div><h4>A worked example</h4><p>' + esc(ex.passage ? ex.passage + ' ' : '') + esc(ex.prompt) + '</p><p><b>' + esc(ex.options[ex.answer]) + '.</b> ' + gl(ex.explanation) + '</p></div>';
     }
     return h;
   }
@@ -480,8 +585,8 @@
     const subs = window.Lamplight.subjects(); const sub = subs.find(s => s.code === ctx.unit.code);
     $('#qcard').innerHTML = '<div class="mastered"><span class="stampbig">MASTERED</span><h2>' + esc(ctx.skill.name) + '</h2><p style="color:var(--ink-2);margin:0">' + (already ? 'You\'ve already mastered this one. Practise again to keep it fresh.' : 'SmartScore 100. That skill is yours.') + '</p><div class="row">' +
       (nx ? '<a class="btn btn-yellow" href="#' + nx.id + '">Next skill: ' + esc(nx.name) + '</a>' : '') +
-      '<a class="btn" href="subject.html#' + esc(sub ? sub.id : ctx.unit.code) + '">Back to ' + esc(ctx.unit.name) + '</a>' + (already ? '<button class="btn" type="button" id="again">Practise anyway</button>' : '') + '</div></div>';
-    if (already) $('#again').addEventListener('click', next); else confetti();
+      '<a class="btn" href="subject.html#' + esc(sub ? sub.id : ctx.unit.code) + '">Back to ' + esc(ctx.unit.name) + '</a>' + (already ? '<button class="btn" type="button" id="again">Revise this skill</button>' : '') + '</div></div>';
+    if (already) $('#again').addEventListener('click', () => { sess.revise = true; sess.shown.clear(); next(); }); else confetti();
   }
   function confetti() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -493,13 +598,13 @@
 
   /* learn with an example: a solved question from this skill */
   function learn() {
-    const pool = ctx.skill.questions.filter(q => q !== Q);
+    const pool = curSk.questions.filter(q => q !== Q);
     const ex = pool.find(q => q.type === 'mc' || q.type === 'case') || pool[0] || Q;
     const exAnswer = (() => { const keep = Q; Q = ex; const a = answerText(); Q = keep; return a; })();
-    $('#exBody').innerHTML = '<span class="hand">learn with an example</span><h2>' + esc(ctx.skill.name) + '</h2><p style="margin:0;color:var(--ink-2)">' + esc(ctx.skill.summary || '') + '</p>' +
+    $('#exBody').innerHTML = '<span class="hand">learn with an example</span><h2>' + esc(curSk.name) + '</h2><p style="margin:0;color:var(--ink-2)">' + esc(curSk.summary || '') + '</p>' +
       (ex.passage ? '<div class="step"><b>The situation</b>' + esc(ex.passage) + '</div>' : '') +
       '<div class="step"><b>The question</b>' + esc(ex.prompt) + (ex.text ? '<br>' + esc(ex.text) : '') + (ex.sentence ? '<br>' + esc(ex.sentence) : '') + '</div>' +
-      '<div class="step"><b>The answer</b>' + esc(exAnswer) + '</div><div class="step"><b>Why</b>' + esc(ex.explanation) + '</div>' +
+      '<div class="step"><b>The answer</b>' + esc(exAnswer) + '</div><div class="step"><b>Why</b>' + gl(ex.explanation) + '</div>' +
       '<div style="display:flex;justify-content:flex-end"><button class="btn btn-yellow" type="button" id="exClose">Back to my question</button></div>';
     const d = $('#exDlg'); d.showModal(); $('#exClose').addEventListener('click', () => d.close());
   }

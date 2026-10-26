@@ -1,19 +1,26 @@
-WEBSITE 5: what changed
+WEBSITE 6: what changed
 
 practice.html
-  New "I don't know this yet" button under every practice question.
-  It shows the short version first: the right answer and a one-line explanation.
-  "Still don't get it" then opens the in-depth version: the big idea, how it works,
-  an everyday example, things that are easy to mix up, and a memory hook.
-  "Still don't get it" also appears after a wrong answer.
-  Pressing "I don't know" counts as a miss, but takes off half as much SmartScore as a wrong guess.
+  Clickable word definitions. Hard words have a dotted underline; tap one to see a short definition.
+  Works in the question, case passages, explanations and the in-depth lessons.
+  Answer choices are never linked, and before you answer, any word that would give the answer away is left unlinked.
 
-data/lessons.js (new file)
-  In-depth lessons for all 246 skills across your 5 units, written from your lecture notes.
+practice.html (also)
+  No more repeating questions you already know. Once you get a question right, it is retired.
+  A question you miss, or press "I don't know" on, comes back a few questions later (up to twice).
+  When a skill's own questions run out, you get questions from related skills in the same week,
+  then the weeks either side, marked with a small "Related" tag.
+  Only once everything nearby is answered right do old questions come back, oldest first.
+  New "Revise" button on every question: turn it on to go over this skill's questions again,
+  including ones you already got right. Turn it off to go back to normal practice.
+  On the Mastered screen, "Practise anyway" is now "Revise this skill".
 
-How to upload
-  1. Go to github.com/aredding647-ui/lamplight
-  2. Add file > Upload files
-  3. Drag in practice.html AND the data folder from this folder (not this text file).
-  4. Commit message: website version 5
-  5. Click Commit changes. The live site updates in about a minute.
+data/glossary.js (new file)
+  795 hard terms across your 5 units, each with a one or two line definition from your notes.
+
+How to upload (important: open this folder first, then drag what is INSIDE it)
+  1. Go to github.com/aredding647-ui/lamplight, then Add file > Upload files
+  2. Double-click the Website 6 folder to open it.
+  3. Drag in practice.html and the data folder (not this text file).
+  4. Check the list says practice.html and data/glossary.js (with no "Website 6/" in front).
+  5. Commit message: website version 6, then Commit changes.

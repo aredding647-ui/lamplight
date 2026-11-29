@@ -8,11 +8,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Caveat:wght@600;700&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <link rel="stylesheet" href="css/lamplight.css">
+<link rel="stylesheet" href="css/lamp-theme.css">
+<link rel="icon" href="img/lamplight-app-icon.svg" type="image/svg+xml">
 <style>
   .navlinks a[aria-current="page"] { background: var(--hl-yellow); color: #141414; }
-  .avatar { width: 40px; height: 40px; border-radius: 12px; border: 2px solid var(--ink); background: var(--hl-pink); color: #141414; display: grid; place-items: center; font: 800 17px var(--font-display); text-decoration: none; box-shadow: 0 3px 0 var(--shadow); }
+  .avatar { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--edge); background: var(--hl-pink); color: #141414; display: grid; place-items: center; font: 800 17px var(--font-display); text-decoration: none; box-shadow: 0 2px 0 var(--shadow); }
   .icon-btn { width: 40px; height: 40px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); display: grid; place-items: center; cursor: pointer; color: var(--ink); }
-  .pagefoot { margin-top: 80px; border-top: 2px solid var(--ink); padding-block: 24px 40px; color: var(--muted); font-size: 14px; }
+  .pagefoot { margin-top: 80px; border-top: 1px solid var(--edge); padding-block: 24px 40px; color: var(--muted); font-size: 14px; }
 
   .hello { margin-top: 38px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
   .hello .hand { font-size: 28px; color: var(--muted); transform: rotate(-2deg); display: inline-block; }
@@ -20,7 +22,7 @@
   .hello p { margin: 12px 0 0; font-size: 18px; color: var(--ink-2); max-width: 34em; }
   .hello .actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
-  .card { background: var(--card); border: 2.5px solid var(--ink); border-radius: 24px; box-shadow: 0 6px 0 var(--shadow); padding: 24px; }
+  .card { background: var(--card); border: 1px solid var(--edge); border-radius: 24px; box-shadow: 0 3px 0 var(--shadow); padding: 24px; }
   .label { font: 700 12px var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
   .sec { margin-top: 44px; }
   .sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
@@ -30,12 +32,12 @@
   /* tonight's three */
   .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
   @media (max-width: 960px) { .three { grid-template-columns: 1fr; } }
-  .pick { position: relative; display: grid; gap: 12px; align-content: start; text-decoration: none; color: var(--ink); background: var(--card); border: 2.5px solid var(--ink); border-radius: 24px; box-shadow: 0 6px 0 var(--shadow); padding: 22px 22px 20px; transition: transform .12s ease, box-shadow .12s ease; overflow: hidden; }
-  .pick::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 10px; background: var(--c); border-bottom: 2px solid var(--ink); }
-  .pick:hover { transform: translateY(-2px); box-shadow: 0 8px 0 var(--shadow); }
+  .pick { position: relative; display: grid; gap: 12px; align-content: start; text-decoration: none; color: var(--ink); background: var(--card); border: 1px solid var(--edge); border-radius: 24px; box-shadow: 0 3px 0 var(--shadow); padding: 22px 22px 20px; transition: transform .12s ease, box-shadow .12s ease; overflow: hidden; }
+  .pick::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 10px; background: var(--c); border-bottom: 1px solid var(--edge); }
+  .pick:hover { transform: translateY(-2px); box-shadow: 0 4px 0 var(--shadow); }
   .pick .num { position: absolute; top: 22px; right: 20px; font: 800 44px/1 var(--font-display); color: var(--line); letter-spacing: -0.04em; }
   .pick .tags { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; padding-right: 44px; }
-  .tag { font: 700 12px var(--font-body); padding: 4px 9px; border-radius: 99px; border: 2px solid var(--ink); background: var(--c); color: #141414; }
+  .tag { font: 700 12px var(--font-body); padding: 4px 9px; border-radius: 99px; border: 1px solid var(--edge); background: var(--c); color: #141414; }
   .code { font: 700 12px var(--font-mono); color: var(--muted); }
   .pick h3 { font-size: 24px; letter-spacing: -0.03em; line-height: 1.08; }
   .pick .why { font-size: 15px; color: var(--ink-2); margin: 0; }
@@ -53,8 +55,8 @@
   @media (max-width: 960px) { .stats { grid-template-columns: 1fr; } }
   .big { font: 800 56px/1 var(--font-display); letter-spacing: -0.045em; }
   .big small { font-size: 22px; color: var(--muted); letter-spacing: -0.02em; }
-  .gbar { height: 16px; border-radius: 99px; border: 2px solid var(--ink); background: var(--paper); overflow: hidden; margin-top: 16px; }
-  .gbar i { display: block; height: 100%; background: var(--hl-green); border-right: 2px solid var(--ink); transition: width .8s cubic-bezier(.3,.8,.3,1); }
+  .gbar { height: 16px; border-radius: 99px; border: 1px solid var(--edge); background: var(--paper); overflow: hidden; margin-top: 16px; }
+  .gbar i { display: block; height: 100%; background: var(--hl-green); border-right: 1px solid var(--edge); transition: width .8s cubic-bezier(.3,.8,.3,1); }
   .gbar i[style*="width: 0"] { border-right: 0; }
   .note { margin: 12px 0 0; font-size: 15px; color: var(--ink-2); }
   .done-stamp { display: inline-block; font: 800 14px var(--font-display); color: var(--good); border: 2.5px solid var(--good); border-radius: 9px; padding: 3px 9px; transform: rotate(-4deg); margin-left: 8px; vertical-align: middle; }
@@ -68,7 +70,7 @@
   .week div b { display: block; font: 800 30px/1 var(--font-display); letter-spacing: -0.035em; }
   .week div small { color: var(--muted); font-size: 13.5px; font-weight: 600; }
   .spark { display: flex; align-items: flex-end; gap: 6px; height: 56px; margin-top: 18px; }
-  .spark span { flex: 1; background: var(--hl-blue); border: 2px solid var(--ink); border-radius: 6px 6px 3px 3px; min-height: 4px; position: relative; }
+  .spark span { flex: 1; background: var(--hl-blue); border: 1px solid var(--edge); border-radius: 6px 6px 3px 3px; min-height: 4px; position: relative; }
   .spark span.zero { background: var(--paper-2); border-color: var(--line); }
   .spark-l { display: flex; gap: 6px; margin-top: 6px; }
   .spark-l span { flex: 1; text-align: center; font: 700 11px var(--font-mono); color: var(--muted); }
@@ -79,7 +81,7 @@
   .subs { display: grid; gap: 12px; }
   .sub { display: grid; grid-template-columns: 14px 1fr auto; gap: 14px; align-items: center; text-decoration: none; color: var(--ink); padding: 14px 16px; border: 2px solid var(--line); border-radius: 16px; background: var(--paper); }
   .sub:hover { border-color: var(--ink); }
-  .sub > i { width: 14px; height: 40px; border-radius: 6px; background: var(--c); border: 2px solid var(--ink); }
+  .sub > i { width: 14px; height: 40px; border-radius: 6px; background: var(--c); border: 1px solid var(--edge); }
   .sub b { font-size: 16.5px; display: block; }
   .sub small { color: var(--muted); font-size: 13.5px; }
   .sub .mini { height: 8px; border-radius: 99px; background: var(--paper-2); margin-top: 8px; overflow: hidden; }
@@ -94,7 +96,7 @@
   .recent .sc { grid-row: span 2; align-self: center; font: 800 18px var(--font-display); }
   .recent .sc.m { color: var(--good); }
   .milestone { margin-top: 18px; padding: 16px; border-radius: 16px; border: 2px dashed var(--line); display: flex; gap: 14px; align-items: center; }
-  .milestone .badge { flex: none; width: 46px; height: 46px; border-radius: 14px; border: 2px solid var(--ink); background: var(--hl-yellow); display: grid; place-items: center; font: 800 15px var(--font-display); color: #141414; }
+  .milestone .badge { flex: none; width: 46px; height: 46px; border-radius: 14px; border: 1px solid var(--edge); background: var(--hl-yellow); display: grid; place-items: center; font: 800 15px var(--font-display); color: #141414; }
   .milestone p { margin: 0; font-size: 14.5px; color: var(--ink-2); }
   .empty { padding: 18px; border-radius: 16px; background: var(--paper); color: var(--ink-2); font-size: 15px; }
   .empty .hand { font-size: 22px; color: var(--muted); display: block; }
@@ -108,10 +110,7 @@
 <header class="topbar">
   <div class="wrap">
     <div class="bar">
-      <a class="brand" href="index.html" aria-label="Lamplight home">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 14 16 4l8 10Z" fill="var(--hl-yellow)" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/><path d="M11 17 5 29h22l-6-12Z" fill="var(--hl-yellow)" opacity=".45"/><circle cx="16" cy="15.5" r="2" fill="var(--ink)"/></svg>
-        Lamplight
-      </a>
+      <a class="brand" href="index.html" aria-label="Lamplight home"><svg class="ll-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="llbeam" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" style="stop-color:var(--hl-yellow)"/><stop offset="1" style="stop-color:var(--hl-yellow);stop-opacity:.2"/></linearGradient></defs><path d="M33.5 31.5 43 22 62 58H28Z" fill="url(#llbeam)"/><rect x="5" y="54" width="24" height="5" rx="2.5" fill="currentColor"/><path d="M15 55 10 36 25 21" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="36" r="3.4" fill="currentColor"/><path d="M23 16.5 27.5 12 45.5 22.5Q40 31 33 34.5Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="38.5" cy="29.5" r="3.2" style="fill:var(--hl-yellow)"/></svg><span class="ll-word">lampl<span class="ll-i">ı</span>ght</span></a>
       <nav class="navlinks" aria-label="Main">
         <a href="dashboard.html" data-nav="home" aria-current="page">Home</a>
         <a href="subject.html" data-nav="learning">Learning</a>

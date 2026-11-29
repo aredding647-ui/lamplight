@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Caveat:wght@600;700&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <link rel="stylesheet" href="css/lamplight.css">
+<link rel="stylesheet" href="css/lamp-theme.css">
+<link rel="icon" href="img/lamplight-app-icon.svg" type="image/svg+xml">
 <style>
   .topbar .bar { padding-right: 14px; }
   .have { margin-left: auto; font-size: 15px; color: var(--ink-2); }
@@ -22,13 +24,13 @@
   .steps { display: flex; gap: 8px; margin-bottom: 26px; flex-wrap: wrap; }
   .step { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px 7px 7px; border-radius: 99px; border: 2px solid var(--line); background: var(--card); font-weight: 700; font-size: 13.5px; color: var(--muted); }
   .step i { width: 24px; height: 24px; border-radius: 99px; display: grid; place-items: center; font: 800 12px var(--font-display); font-style: normal; background: var(--paper-2); color: var(--muted); }
-  .step.on { border-color: var(--ink); color: var(--ink); box-shadow: 0 3px 0 var(--shadow); }
+  .step.on { border-color: var(--ink); color: var(--ink); box-shadow: 0 2px 0 var(--shadow); }
   .step.on i { background: var(--hl-yellow); color: #141414; }
   .step.done { color: var(--ink-2); }
   .step.done i { background: var(--good); color: #fff; }
   @media (max-width: 560px) { .step span { display: none; } .step { padding: 7px; } }
 
-  .card { background: var(--card); border: 2.5px solid var(--ink); border-radius: 26px; box-shadow: 0 8px 0 var(--shadow); padding: 32px; }
+  .card { background: var(--card); border: 1px solid var(--edge); border-radius: 26px; box-shadow: 0 4px 0 var(--shadow); padding: 32px; }
   @media (max-width: 600px) { .card { padding: 22px 18px; } }
   .card .hand { font-size: 26px; color: var(--muted); transform: rotate(-2deg); display: inline-block; }
   .card h1 { font-size: clamp(38px, 5vw, 60px); letter-spacing: -0.045em; margin: 4px 0 0; }
@@ -41,7 +43,7 @@
   .field em { font-style: normal; color: var(--muted); font-weight: 500; }
   fieldset.field { border: 0; margin: 0; padding: 0; min-width: 0; }
   .field input, .field select { font: 600 17px var(--font-body); padding: 13px 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--paper); color: var(--ink); width: 100%; }
-  .field input:focus, .field select:focus { outline: none; border-color: var(--ink); box-shadow: 0 3px 0 var(--shadow); }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--ink); box-shadow: 0 2px 0 var(--shadow); }
   .field input[aria-invalid="true"] { border-color: var(--bad); }
   .field .err { color: var(--bad); font-size: 13.5px; font-weight: 600; }
   .pw { position: relative; }
@@ -63,14 +65,14 @@
   .chips { display: flex; gap: 8px; flex-wrap: wrap; }
   .chip-b { padding: 10px 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--paper); font-weight: 700; font-size: 15px; cursor: pointer; color: var(--ink); }
   .chip-b[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
-  .swatch { width: 42px; height: 42px; border-radius: 12px; border: 2px solid var(--ink); cursor: pointer; }
+  .swatch { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--edge); cursor: pointer; }
   .swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--ink); }
   .goalcards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   @media (max-width: 480px) { .goalcards { grid-template-columns: 1fr; } }
   .goalc { text-align: left; padding: 14px; border-radius: 16px; border: 2px solid var(--line); background: var(--paper); cursor: pointer; display: grid; gap: 2px; color: var(--ink); }
   .goalc b { font: 800 28px/1 var(--font-display); letter-spacing: -0.03em; }
   .goalc small { color: var(--muted); font-weight: 600; font-size: 13px; }
-  .goalc[aria-pressed="true"] { border-color: var(--ink); background: var(--hl-green); color: #141414; box-shadow: 0 3px 0 var(--shadow); }
+  .goalc[aria-pressed="true"] { border-color: var(--ink); background: var(--hl-green); color: #141414; box-shadow: 0 2px 0 var(--shadow); }
   .goalc[aria-pressed="true"] small { color: #3A3A37; }
   .check { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; color: var(--ink-2); cursor: pointer; }
   .check input { width: 20px; height: 20px; accent-color: var(--ink); margin-top: 1px; flex: none; }
@@ -82,7 +84,7 @@
   /* live preview */
   .preview { position: sticky; top: 110px; }
   @media (max-width: 940px) { .preview { position: static; } }
-  .phone { width: 320px; max-width: 100%; margin-inline: auto; border: 3px solid var(--ink); border-radius: 46px; padding: 12px; background: #0F1113; box-shadow: 0 10px 0 var(--shadow); transform: rotate(2deg); }
+  .phone { width: 320px; max-width: 100%; margin-inline: auto; border: 1px solid var(--edge); border-radius: 46px; padding: 12px; background: #0F1113; box-shadow: 0 4px 0 var(--shadow); transform: rotate(2deg); }
   @media (max-width: 940px) { .phone { transform: none; width: 290px; } }
   .screen { border-radius: 35px; background: var(--paper); color: var(--ink); padding: 20px 16px 18px; min-height: 520px; display: flex; flex-direction: column; gap: 12px; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 22px 22px; }
   @media (max-width: 940px) { .screen { min-height: 380px; } }
@@ -90,17 +92,17 @@
   .screen h6 { margin: 8px 0 0; font: 800 28px/1.02 var(--font-display); letter-spacing: -0.035em; overflow-wrap: anywhere; }
   .screen .sub { font-size: 13px; color: var(--muted); font-weight: 600; }
   .mini-tab { display: flex; gap: 6px; flex-wrap: wrap; }
-  .mini-tab span { font-size: 12px; font-weight: 700; padding: 6px 9px; border-radius: 9px; border: 1.5px solid var(--ink); background: var(--card); display: inline-flex; align-items: center; gap: 6px; }
-  .mini-tab span i { width: 9px; height: 9px; border-radius: 3px; border: 1.5px solid var(--ink); }
+  .mini-tab span { font-size: 12px; font-weight: 700; padding: 6px 9px; border-radius: 9px; border: 1px solid var(--edge); background: var(--card); display: inline-flex; align-items: center; gap: 6px; }
+  .mini-tab span i { width: 9px; height: 9px; border-radius: 3px; border: 1px solid var(--edge); }
   .mini-tab .ghost { border-style: dashed; border-color: var(--muted); color: var(--muted); }
-  .pcard { background: var(--card); border: 2px solid var(--ink); border-radius: 16px; padding: 12px; display: grid; gap: 8px; }
+  .pcard { background: var(--card); border: 1px solid var(--edge); border-radius: 16px; padding: 12px; display: grid; gap: 8px; }
   .pcard b { font-size: 14px; }
-  .pbar { height: 10px; border-radius: 99px; background: var(--paper-2); border: 1.5px solid var(--ink); overflow: hidden; }
+  .pbar { height: 10px; border-radius: 99px; background: var(--paper-2); border: 1px solid var(--edge); overflow: hidden; }
   .pbar i { display: block; height: 100%; background: var(--good); width: 0; transition: width .5s; }
   .pcard small { font-size: 12px; color: var(--muted); font-weight: 600; }
   .weekstrip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
   .weekstrip i { aspect-ratio: 1; border-radius: 6px; border: 1.5px dashed var(--line); background: var(--card); }
-  .weekstrip i.c { border: 1.5px solid var(--ink); }
+  .weekstrip i.c { border: 1px solid var(--edge); }
   .screen .moon { margin-top: auto; text-align: center; font-family: var(--font-hand); font-size: 22px; color: var(--muted); }
   .preview .note { text-align: center; font-family: var(--font-hand); font-size: 24px; color: var(--muted); margin-top: 18px; transform: rotate(-2deg); }
 
@@ -109,7 +111,7 @@
   .done-list li { display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 14px; background: var(--paper); border: 2px solid var(--line); font-weight: 600; }
   .done-list li svg { flex: none; color: var(--good); }
   .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 80; overflow: hidden; }
-  .confetti i { position: absolute; top: -20px; width: 12px; height: 18px; border-radius: 3px; border: 1.5px solid var(--ink); animation: fall 1.6s cubic-bezier(.3,.6,.6,1) forwards; }
+  .confetti i { position: absolute; top: -20px; width: 12px; height: 18px; border-radius: 3px; border: 1px solid var(--edge); animation: fall 1.6s cubic-bezier(.3,.6,.6,1) forwards; }
   @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
 </style>
 <script src="js/config.js"></script>
@@ -120,10 +122,7 @@
 <header class="topbar">
   <div class="wrap">
     <div class="bar">
-      <a class="brand" href="index.html" aria-label="Lamplight home">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 14 16 4l8 10Z" fill="var(--hl-yellow)" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/><path d="M11 17 5 29h22l-6-12Z" fill="var(--hl-yellow)" opacity=".45"/><circle cx="16" cy="15.5" r="2" fill="var(--ink)"/></svg>
-        Lamplight
-      </a>
+      <a class="brand" href="index.html" aria-label="Lamplight home"><svg class="ll-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="llbeam" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" style="stop-color:var(--hl-yellow)"/><stop offset="1" style="stop-color:var(--hl-yellow);stop-opacity:.2"/></linearGradient></defs><path d="M33.5 31.5 43 22 62 58H28Z" fill="url(#llbeam)"/><rect x="5" y="54" width="24" height="5" rx="2.5" fill="currentColor"/><path d="M15 55 10 36 25 21" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="36" r="3.4" fill="currentColor"/><path d="M23 16.5 27.5 12 45.5 22.5Q40 31 33 34.5Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="38.5" cy="29.5" r="3.2" style="fill:var(--hl-yellow)"/></svg><span class="ll-word">lampl<span class="ll-i">ı</span>ght</span></a>
       <p class="have"><span>Already have an account? </span><a href="recommendations.html">Sign in</a></p>
     </div>
   </div>
@@ -292,7 +291,9 @@
         window.__subId = ex.id;
       }
     } catch (e) {}
-    go(4); confetti();
+    go(4);
+    const first = (S.name || '').trim().split(/\s+/)[0];
+    if (window.LamplightIntro) window.LamplightIntro.play({ caption: 'Welcome to Lamplight' + (first ? ', ' + first : '') + '.' });
   }
 
   function confetti() {
@@ -322,6 +323,7 @@
   render();
 })();
 </script>
+<script src="js/intro.js"></script>
 <script src="js/tour.js"></script>
 </body>
 </html>

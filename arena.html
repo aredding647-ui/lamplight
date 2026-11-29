@@ -8,20 +8,22 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Caveat:wght@600;700&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <link rel="stylesheet" href="css/lamplight.css">
+<link rel="stylesheet" href="css/lamp-theme.css">
+<link rel="icon" href="img/lamplight-app-icon.svg" type="image/svg+xml">
 <style>
   :root { --calm-bg: #F1EFE9; --calm-line: #DEDAD0; --calm-accent: #5B7A6B; --calm-sel: #5A7895; --calm-glow: rgba(214, 190, 110, .20); }
   :root[data-theme="dark"] { --calm-bg: #1D2023; --calm-line: #34383C; --calm-accent: #92B5A4; --calm-sel: #8EA9C6; --calm-glow: rgba(214, 190, 110, .10); }
   .btn-calm { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   .btn-calm:hover { background: var(--ink-2); }
   .navlinks a[aria-current="page"] { background: var(--hl-yellow); color: #141414; }
-  .avatar { width: 40px; height: 40px; border-radius: 12px; border: 2px solid var(--ink); background: var(--hl-pink); color: #141414; display: grid; place-items: center; font: 800 17px var(--font-display); text-decoration: none; box-shadow: 0 3px 0 var(--shadow); }
+  .avatar { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--edge); background: var(--hl-pink); color: #141414; display: grid; place-items: center; font: 800 17px var(--font-display); text-decoration: none; box-shadow: 0 2px 0 var(--shadow); }
   .icon-btn { width: 40px; height: 40px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); display: grid; place-items: center; cursor: pointer; color: var(--ink); }
   .icon-btn:hover { border-color: var(--ink); }
 
   .stage { position: relative; margin-top: 22px; }
 
   /* the strip above the question: see your levels, lamp, subject picker */
-  .astrip { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 10px 16px; border: 2.5px solid var(--ink); border-bottom: 0; border-radius: 20px 20px 0 0; background: var(--calm-bg); color: var(--ink); position: relative; z-index: 3; }
+  .astrip { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 10px 16px; border: 1px solid var(--edge); border-bottom: 0; border-radius: 20px 20px 0 0; background: var(--calm-bg); color: var(--ink); position: relative; z-index: 3; }
   .astrip a.levels { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 14.5px; justify-self: start; padding: 6px 8px; border-radius: 10px; }
   .astrip a.levels:hover { background: var(--calm-line); }
   .astrip .mark { display: flex; align-items: center; gap: 8px; color: var(--muted); }
@@ -31,22 +33,22 @@
   .pick > button:hover { background: var(--calm-line); }
   .pick > button svg.chev { transition: transform .2s; }
   .pick > button[aria-expanded="true"] svg.chev { transform: rotate(180deg); }
-  .pick ul { position: absolute; right: 0; top: calc(100% + 8px); list-style: none; margin: 0; padding: 6px; min-width: 280px; background: var(--card); color: var(--ink); border: 2.5px solid var(--ink); border-radius: 16px; box-shadow: 0 6px 0 var(--shadow); z-index: 20; }
+  .pick ul { position: absolute; right: 0; top: calc(100% + 8px); list-style: none; margin: 0; padding: 6px; min-width: 280px; background: var(--card); color: var(--ink); border: 1px solid var(--edge); border-radius: 16px; box-shadow: 0 3px 0 var(--shadow); z-index: 20; }
   .pick li button { width: 100%; text-align: left; display: flex; align-items: center; gap: 10px; padding: 10px 10px; border: 0; background: none; border-radius: 10px; font: 600 14.5px var(--font-body); color: var(--ink); cursor: pointer; }
   .pick li button:hover { background: var(--paper-2); }
   .pick li button[aria-checked="true"] { background: var(--calm-bg); color: var(--ink); font-weight: 700; box-shadow: inset 3px 0 0 var(--calm-accent); }
-  .pick li i { width: 12px; height: 12px; border-radius: 4px; border: 1.5px solid var(--ink); flex: none; }
+  .pick li i { width: 12px; height: 12px; border-radius: 4px; border: 1px solid var(--edge); flex: none; }
   .pick li small { margin-left: auto; font: 700 10.5px var(--font-mono); color: var(--muted); }
   .pick li button[aria-checked="true"] small { color: var(--muted); }
   .pick li.sep { height: 1.5px; background: var(--line); margin: 6px 4px; }
 
   /* the question card */
-  .acard { position: relative; background: var(--card); border: 2.5px solid var(--ink); border-radius: 0 0 20px 20px; box-shadow: 0 8px 0 var(--shadow); padding: 40px 48px 22px; min-height: 420px; display: flex; flex-direction: column; }
+  .acard { position: relative; background: var(--card); border: 1px solid var(--edge); border-radius: 0 0 20px 20px; box-shadow: 0 4px 0 var(--shadow); padding: 40px 48px 22px; min-height: 420px; display: flex; flex-direction: column; }
   @media (max-width: 700px) { .acard { padding: 26px 18px 18px; } }
   .qbody { max-width: 780px; flex: 1; }
   .qbody.enter { animation: slidein .35s cubic-bezier(.2,.8,.3,1); }
   @keyframes slidein { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
-  .instr { color: var(--calm-accent); font-size: 18.5px; line-height: 1.6; font-weight: 600; margin: 0 0 18px; }
+  .instr { color: var(--ink); font: 600 19px/1.45 var(--font-display); letter-spacing: -0.01em; margin: 0 0 18px; }
   .passage { font-size: 17px; line-height: 1.85; margin: 0 0 22px 24px; padding-left: 16px; border-left: 3px solid var(--line); color: var(--ink); }
   .opts { display: grid; gap: 12px; max-width: 640px; margin-left: 24px; }
   @media (max-width: 700px) { .opts, .passage { margin-left: 0; } }
@@ -65,20 +67,20 @@
   .dunno:hover { color: var(--ink); opacity: 1; text-decoration: underline; }
 
   /* scratchpad pencil, outside the card like a tool on the desk */
-  .pencil { position: absolute; right: -62px; top: 74px; width: 46px; height: 46px; border-radius: 14px; border: 2px solid var(--ink); background: var(--card); display: grid; place-items: center; cursor: pointer; box-shadow: 0 3px 0 var(--shadow); color: var(--calm-sel); z-index: 4; }
+  .pencil { position: absolute; right: -62px; top: 74px; width: 46px; height: 46px; border-radius: 14px; border: 1px solid var(--edge); background: var(--card); display: grid; place-items: center; cursor: pointer; box-shadow: 0 2px 0 var(--shadow); color: var(--calm-sel); z-index: 4; }
   .pencil[aria-pressed="true"] { background: var(--calm-bg); color: var(--calm-sel); }
   @media (max-width: 1300px) { .pencil { right: 14px; top: 64px; } }
   .pad { position: absolute; inset: 0; z-index: 3; border-radius: 0 0 20px 20px; overflow: hidden; }
   .pad canvas { width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }
   .pad .padtools { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 8px; }
-  .pad .padtools button { font: 700 13px var(--font-body); padding: 8px 12px; border-radius: 10px; border: 2px solid var(--ink); background: var(--card); color: var(--ink); cursor: pointer; }
+  .pad .padtools button { font: 700 13px var(--font-body); padding: 8px 12px; border-radius: 10px; border: 1px solid var(--edge); background: var(--card); color: var(--ink); cursor: pointer; }
   .pad .padnote { position: absolute; left: 16px; bottom: 16px; font: 600 20px var(--font-hand); color: var(--muted); pointer-events: none; }
 
   .empty { text-align: center; padding: 60px 20px; }
   .empty h2 { font-size: 34px; letter-spacing: -0.03em; }
   .empty p { color: var(--ink-2); }
-  .pagefoot { margin-top: 70px; border-top: 2px solid var(--ink); padding-block: 24px 40px; color: var(--muted); font-size: 14px; }
-  .reveal { display: flex; align-items: center; gap: 14px; padding: 10px 72px 10px 18px; background: var(--paper-2); border-left: 2.5px solid var(--ink); border-right: 2.5px solid var(--ink); font-size: 13.5px; color: var(--ink-2); flex-wrap: wrap; }
+  .pagefoot { margin-top: 70px; border-top: 1px solid var(--edge); padding-block: 24px 40px; color: var(--muted); font-size: 14px; }
+  .reveal { display: flex; align-items: center; gap: 14px; padding: 10px 72px 10px 18px; background: var(--paper-2); border-left: 1px solid var(--edge); border-right: 1px solid var(--edge); font-size: 13.5px; color: var(--ink-2); flex-wrap: wrap; }
   .reveal:empty { display: none; }
   .reveal .rbar { flex: 1; min-width: 120px; height: 8px; border-radius: 99px; background: var(--card); overflow: hidden; }
   .reveal .rbar i { display: block; height: 100%; background: var(--good); transition: width .5s ease; }
@@ -91,7 +93,7 @@
   .dstats small { color: var(--muted); font-weight: 600; font-size: 13px; }
   .dlv { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; width: min(100%, 420px); }
   .dlv li { display: grid; grid-template-columns: 12px 1fr auto auto; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 12px; background: var(--paper); text-align: left; font-weight: 600; font-size: 14.5px; }
-  .dlv li i { width: 12px; height: 12px; border-radius: 4px; background: var(--c); border: 1.5px solid var(--ink); }
+  .dlv li i { width: 12px; height: 12px; border-radius: 4px; background: var(--c); border: 1px solid var(--edge); }
   .dlv li b { font: 800 20px var(--font-display); }
   .dlv li em { font: 700 12.5px var(--font-mono); font-style: normal; } .dlv li em.up { color: var(--good); } .dlv li em.down { color: var(--bad); }
   .dbtns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
@@ -105,10 +107,7 @@
 <header class="topbar">
   <div class="wrap">
     <div class="bar">
-      <a class="brand" href="index.html" aria-label="Lamplight home">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 14 16 4l8 10Z" fill="var(--hl-yellow)" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/><path d="M11 17 5 29h22l-6-12Z" fill="var(--hl-yellow)" opacity=".45"/><circle cx="16" cy="15.5" r="2" fill="var(--ink)"/></svg>
-        Lamplight
-      </a>
+      <a class="brand" href="index.html" aria-label="Lamplight home"><svg class="ll-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="llbeam" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" style="stop-color:var(--hl-yellow)"/><stop offset="1" style="stop-color:var(--hl-yellow);stop-opacity:.2"/></linearGradient></defs><path d="M33.5 31.5 43 22 62 58H28Z" fill="url(#llbeam)"/><rect x="5" y="54" width="24" height="5" rx="2.5" fill="currentColor"/><path d="M15 55 10 36 25 21" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="36" r="3.4" fill="currentColor"/><path d="M23 16.5 27.5 12 45.5 22.5Q40 31 33 34.5Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="38.5" cy="29.5" r="3.2" style="fill:var(--hl-yellow)"/></svg><span class="ll-word">lampl<span class="ll-i">ı</span>ght</span></a>
       <nav class="navlinks" aria-label="Main">
         <a href="dashboard.html">Home</a>
         <a href="subject.html">Learning</a>

@@ -8,14 +8,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Caveat:wght@600;700&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <link rel="stylesheet" href="css/lamplight.css">
+<link rel="stylesheet" href="css/lamp-theme.css">
+<link rel="icon" href="img/lamplight-app-icon.svg" type="image/svg+xml">
 <style>
   .navlinks a[aria-current="page"] { background: var(--hl-yellow); color: #141414; }
-  .avatar { width: 40px; height: 40px; border-radius: 12px; border: 2px solid var(--ink); background: var(--hl-pink); color: #141414; display: grid; place-items: center; font: 800 17px var(--font-display); text-decoration: none; box-shadow: 0 3px 0 var(--shadow); }
+  .avatar { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--edge); background: var(--hl-pink); color: #141414; display: grid; place-items: center; font: 800 17px var(--font-display); text-decoration: none; box-shadow: 0 2px 0 var(--shadow); }
   .icon-btn { width: 40px; height: 40px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); display: grid; place-items: center; cursor: pointer; color: var(--ink); }
-  .pagefoot { margin-top: 80px; border-top: 2px solid var(--ink); padding-block: 24px 40px; color: var(--muted); font-size: 14px; }
+  .pagefoot { margin-top: 80px; border-top: 1px solid var(--edge); padding-block: 24px 40px; color: var(--muted); font-size: 14px; }
 
   .top { margin-top: 34px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-  .top .big { width: 72px; height: 72px; border-radius: 20px; border: 2.5px solid var(--ink); background: var(--hl-pink); color: #141414; display: grid; place-items: center; font: 800 34px var(--font-display); box-shadow: 0 4px 0 var(--shadow); transform: rotate(-3deg); }
+  .top .big { width: 72px; height: 72px; border-radius: 20px; border: 1px solid var(--edge); background: var(--hl-pink); color: #141414; display: grid; place-items: center; font: 800 34px var(--font-display); box-shadow: 0 3px 0 var(--shadow); transform: rotate(-3deg); }
   .top .hand { font-size: 24px; color: var(--muted); display: block; transform: rotate(-2deg); }
   .top h1 { font-size: clamp(40px, 6vw, 72px); letter-spacing: -0.045em; }
   .top p { margin: 4px 0 0; color: var(--ink-2); }
@@ -26,9 +28,9 @@
   @media (max-width: 860px) { .snav { position: static; display: flex; overflow-x: auto; gap: 6px; padding-bottom: 4px; scrollbar-width: none; } .snav::-webkit-scrollbar { display: none; } }
   .snav a { text-decoration: none; font-weight: 700; font-size: 15px; padding: 10px 14px; border-radius: 12px; color: var(--ink-2); border: 2px solid transparent; white-space: nowrap; }
   .snav a:hover { background: var(--paper-2); }
-  .snav a[aria-current="true"] { background: var(--card); border-color: var(--ink); color: var(--ink); box-shadow: 0 3px 0 var(--shadow); }
+  .snav a[aria-current="true"] { background: var(--card); border-color: var(--ink); color: var(--ink); box-shadow: 0 2px 0 var(--shadow); }
 
-  .sec { background: var(--card); border: 2.5px solid var(--ink); border-radius: 24px; box-shadow: 0 6px 0 var(--shadow); padding: 28px; margin-bottom: 24px; scroll-margin-top: 100px; }
+  .sec { background: var(--card); border: 1px solid var(--edge); border-radius: 24px; box-shadow: 0 3px 0 var(--shadow); padding: 28px; margin-bottom: 24px; scroll-margin-top: 100px; }
   @media (max-width: 600px) { .sec { padding: 20px; } }
   .sec h2 { font-size: 28px; letter-spacing: -0.035em; }
   .sec .lead { margin: 6px 0 20px; color: var(--ink-2); font-size: 15.5px; }
@@ -51,19 +53,19 @@
   .subs { display: grid; gap: 12px; }
   .subcard { border: 2px solid var(--line); border-radius: 18px; background: var(--paper); padding: 16px; display: grid; gap: 14px; }
   .subcard .hd { display: flex; align-items: center; gap: 12px; }
-  .subcard .hd i { flex: none; width: 16px; height: 40px; border-radius: 6px; border: 2px solid var(--ink); background: var(--c); }
+  .subcard .hd i { flex: none; width: 16px; height: 40px; border-radius: 6px; border: 1px solid var(--edge); background: var(--c); }
   .subcard .hd b { font-size: 17px; } .subcard .hd small { display: block; font: 700 12px var(--font-mono); color: var(--muted); }
   .subcard .hd .edit { margin-left: auto; }
   .subcard .body { display: grid; gap: 14px; }
   .swatches { display: flex; gap: 8px; }
   .swatch { width: 34px; height: 34px; border-radius: 10px; border: 2px solid var(--line); cursor: pointer; }
-  .swatch[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 3px 0 var(--shadow); }
+  .swatch[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 2px 0 var(--shadow); }
   .rowbtns { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
   .linkish { border: 0; background: none; padding: 0; font: 600 14.5px var(--font-body); color: var(--ink-2); text-decoration: underline; cursor: pointer; }
   .linkish.danger { color: var(--bad); }
 
   .status { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border: 2px solid var(--line); border-radius: 16px; background: var(--paper); }
-  .status i { flex: none; width: 16px; height: 16px; border-radius: 99px; border: 2px solid var(--ink); background: var(--good); }
+  .status i { flex: none; width: 16px; height: 16px; border-radius: 99px; border: 1px solid var(--edge); background: var(--good); }
   .status[data-s="syncing"] i { background: var(--hl-yellow); } .status[data-s="error"] i, .status[data-s="off"] i { background: var(--bad); }
   .status b { display: block; font-size: 16px; } .status small { color: var(--muted); font-size: 14px; }
   .msg { margin: 0; font-weight: 600; font-size: 15px; padding: 12px 14px; border-radius: 12px; }
@@ -82,10 +84,7 @@
 <header class="topbar">
   <div class="wrap">
     <div class="bar">
-      <a class="brand" href="index.html" aria-label="Lamplight home">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 14 16 4l8 10Z" fill="var(--hl-yellow)" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/><path d="M11 17 5 29h22l-6-12Z" fill="var(--hl-yellow)" opacity=".45"/><circle cx="16" cy="15.5" r="2" fill="var(--ink)"/></svg>
-        Lamplight
-      </a>
+      <a class="brand" href="index.html" aria-label="Lamplight home"><svg class="ll-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="llbeam" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" style="stop-color:var(--hl-yellow)"/><stop offset="1" style="stop-color:var(--hl-yellow);stop-opacity:.2"/></linearGradient></defs><path d="M33.5 31.5 43 22 62 58H28Z" fill="url(#llbeam)"/><rect x="5" y="54" width="24" height="5" rx="2.5" fill="currentColor"/><path d="M15 55 10 36 25 21" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="36" r="3.4" fill="currentColor"/><path d="M23 16.5 27.5 12 45.5 22.5Q40 31 33 34.5Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="38.5" cy="29.5" r="3.2" style="fill:var(--hl-yellow)"/></svg><span class="ll-word">lampl<span class="ll-i">ı</span>ght</span></a>
       <nav class="navlinks" aria-label="Main">
         <a href="dashboard.html" data-nav="home">Home</a>
         <a href="subject.html" data-nav="learning">Learning</a>

@@ -1,0 +1,124 @@
+/* Lamplight brand: midnight blue, lamp amber and paper.
+   Loaded after lamplight.css; it re-points the shared variables so every page follows the brand guide.
+   Feel: Headspace warmth, Duolingo simplicity, Notion calm. Soft edges, solid pill buttons, no hard outlines or drop shadows.
+   Type: Rubik for headings, Atkinson Hyperlegible Next for reading, Atkinson Hyperlegible Mono for labels and codes. */
+@import url("https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&family=Atkinson+Hyperlegible+Mono:wght@500;700&display=swap");
+
+:root {
+  /* the three brand colours */
+  --midnight: #1A2033;
+  --lamp: #FFC24B;
+  --glow: #FFE7B0;
+
+  /* paper and ink */
+  --paper: #F7F8FA;
+  --paper-2: #E9EBF0;
+  --card: #FFFFFF;
+  --ink: #1A2033;
+  --ink-2: #474E66;
+  --muted: #626A80;
+  --line: #B9BFCC;
+  --grid: transparent;
+  --shadow: transparent;  /* no hard offset shadows anywhere */
+  --edge: #E3E6EE;
+  --soft-shadow: 0 1px 2px rgba(26,32,51,.04), 0 10px 28px -14px rgba(26,32,51,.16);
+
+  /* amber is the only bright colour; the rest are quiet unit tints */
+  --hl-yellow: #FFC24B;
+  --hl-orange: #E8D9AE;
+  --hl-pink: #E3C3B1;
+  --hl-green: #C9D6BE;
+  --hl-blue: #B9C7DE;
+
+  /* right and wrong, always with a word as well */
+  --good: #1F7049;
+  --good-soft: #DDF1E6;
+  --bad: #B83C0B;
+  --bad-soft: #FBE3D6;
+
+  --font-display: "Rubik", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, Menlo, monospace;
+  --font-hand: var(--font-body);
+}
+:root[data-theme="dark"] {
+  --lamp: #FFC24B;
+  --glow: #4A3C1C;
+  --paper: #12172A;
+  --paper-2: #1C2238;
+  --card: #1A2033;
+  --ink: #EEF0F5;
+  --ink-2: #C3C8D6;
+  --muted: #9CA3BA;
+  --line: #4A5272;
+  --shadow: transparent;
+  --edge: #2C3450;
+  --soft-shadow: 0 1px 2px rgba(0,0,0,.2), 0 12px 30px -14px rgba(0,0,0,.55);
+  --hl-yellow: #FFC24B;
+  --hl-orange: #857446;
+  --hl-pink: #8E6E5D;
+  --hl-green: #6E7E62;
+  --hl-blue: #5E6F8F;
+  --good: #6FD39A;
+  --good-soft: #17352A;
+  --bad: #FF9B6B;
+  --bad-soft: #3D2218;
+}
+
+/* plain paper by day; at night, a pool of amber lamplight at the top of the page */
+body { background-image: none; }
+:root[data-theme="dark"] body {
+  background-image: radial-gradient(1100px 520px at 78% -8%, rgba(255, 194, 75, 0.10), transparent 62%);
+}
+
+/* headings: Rubik, soft and friendly, big and confident */
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700 !important; letter-spacing: -0.025em !important; }
+
+/* one highlight colour: the soft glow behind a key word */
+.hl, .hl.pink, .hl.green, .hl.blue, .hl.orange { --hl: var(--glow); }
+.hl, :root[data-theme="dark"] .hl { color: var(--ink); }
+
+/* the brand guide has no handwriting: notes become small labels */
+.hand, .kicker, .note {
+  font-family: var(--font-mono) !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted) !important;
+  transform: none !important;
+}
+
+/* buttons: solid, soft pills. Amber for the one main action, with a slightly darker amber edge underneath */
+.btn {
+  border: 0; border-radius: 999px; padding: 14px 26px;
+  background: var(--card); color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--edge);
+  font-weight: 700; transition: background .15s ease-out, box-shadow .15s ease-out, transform .1s ease-out;
+}
+.btn:hover { transform: none; box-shadow: inset 0 0 0 1.5px var(--ink-2); }
+.btn:active { transform: translateY(1px); }
+.btn-small { padding: 10px 18px; border-radius: 999px; }
+.btn-yellow, .btn-calm { background: var(--lamp); color: var(--midnight); box-shadow: 0 3px 0 #D99A1E; }
+.btn-yellow:hover, .btn-calm:hover { background: #FFCB63; box-shadow: 0 3px 0 #D99A1E; }
+.btn-yellow:active, .btn-calm:active { transform: translateY(3px); box-shadow: 0 0 0 #D99A1E; }
+
+/* cards: white, rounded, a hairline edge and a soft lift instead of a hard shadow */
+.card, .qcard, .pick, .planner, .acard, .tcard, .panel, .how li, .mastery, .stat, .report, .soon, .add-dialog { box-shadow: var(--soft-shadow) !important; }
+.topbar .bar { box-shadow: var(--soft-shadow); border-radius: 999px; padding-left: 20px; }
+.navlinks a { border-radius: 999px; }
+.navlinks a[aria-current="page"] { background: var(--lamp) !important; color: var(--midnight) !important; }
+
+/* the logo: desk lamp plus lowercase wordmark, with the i-dot as the lamp's light */
+.brand { gap: 6px; font: 800 23px/1 var(--font-display); letter-spacing: -0.035em; color: var(--ink); }
+.brand .ll-mark { width: 30px; height: 30px; flex: none; color: var(--ink); }
+.ll-word { white-space: nowrap; }
+.ll-i { position: relative; }
+.ll-i::after {
+  content: ""; position: absolute; left: 50%; top: -0.02em;
+  width: 0.22em; height: 0.22em; margin-left: -0.11em; border-radius: 50%;
+  background: var(--lamp);
+}
+
+/* keyboard focus: a solid ink ring (amber is too pale to see on paper) */
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }

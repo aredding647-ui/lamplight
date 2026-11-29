@@ -216,7 +216,7 @@
 
   /* ---------- little dot on the avatar: green saved, yellow saving, red problem ---------- */
   var css = document.createElement('style');
-  css.textContent = '.avatar{position:relative}.avatar[data-sync]::after{content:"";position:absolute;right:-5px;bottom:-5px;width:13px;height:13px;border-radius:99px;border:2px solid var(--ink);background:var(--good)}' +
+  css.textContent = '.avatar{position:relative}.avatar[data-sync]::after{content:"";position:absolute;right:-5px;bottom:-5px;width:13px;height:13px;border-radius:99px;border:1px solid var(--edge);background:var(--good)}' +
     '.avatar[data-sync="syncing"]::after{background:var(--hl-yellow)}.avatar[data-sync="error"]::after{background:var(--bad)}';
   (document.head || document.documentElement).appendChild(css);
   function paintAvatar() {

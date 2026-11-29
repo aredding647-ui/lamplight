@@ -7,8 +7,9 @@
   --ink-2: #3A3A37;
   --muted: #6A6B64;
   --line: #D8DAD0;
-  --grid: rgba(20, 20, 20, 0.055);
+  --grid: rgba(20, 20, 20, 0.035);
   --shadow: #141414;
+  --edge: #D8DAD0;
 
   /* highlighters */
   --hl-yellow: #FFE45A;
@@ -36,7 +37,7 @@
   --ink-2: #CFCFC8;
   --muted: #9A9B93;
   --line: #2E3237;
-  --grid: rgba(255, 255, 255, 0.045);
+  --grid: rgba(255, 255, 255, 0.03);
   --shadow: #000000;
   --hl-yellow: #E6CB45;
   --hl-pink: #E583AE;
@@ -97,16 +98,16 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 800; letter-spacing:
 /* tactile buttons */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  padding: 14px 24px; border-radius: 14px; border: 2.5px solid var(--ink);
+  padding: 14px 24px; border-radius: 14px; border: 1px solid var(--edge);
   font: 700 16px/1 var(--font-body); text-decoration: none; cursor: pointer;
   background: var(--card); color: var(--ink);
-  box-shadow: 0 4px 0 var(--shadow);
+  box-shadow: 0 3px 0 var(--shadow);
   transition: transform .08s ease, box-shadow .08s ease;
 }
-.btn:hover { transform: translateY(-1px); box-shadow: 0 5px 0 var(--shadow); }
-.btn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--shadow); }
+.btn:hover { transform: translateY(-1px); box-shadow: 0 4px 0 var(--shadow); }
+.btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--shadow); }
 .btn-yellow { background: var(--hl-yellow); color: #141414; }
-.btn-small { padding: 10px 16px; font-size: 14.5px; border-radius: 12px; box-shadow: 0 3px 0 var(--shadow); }
+.btn-small { padding: 10px 16px; font-size: 14.5px; border-radius: 12px; box-shadow: 0 2px 0 var(--shadow); }
 
 /* nav */
 .topbar { position: sticky; top: 0; z-index: 50; padding-top: 14px; }
@@ -114,8 +115,8 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 800; letter-spacing:
   display: flex; align-items: center; gap: 20px;
   background: color-mix(in srgb, var(--card) 86%, transparent);
   backdrop-filter: blur(12px);
-  border: 2px solid var(--ink); border-radius: 18px; padding: 8px 8px 8px 18px;
-  box-shadow: 0 3px 0 var(--shadow);
+  border: 1px solid var(--edge); border-radius: 18px; padding: 8px 8px 8px 18px;
+  box-shadow: 0 2px 0 var(--shadow);
 }
 .brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; font: 800 22px/1 var(--font-display); letter-spacing: -0.03em; }
 .brand svg { width: 26px; height: 26px; }
@@ -139,7 +140,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 800; letter-spacing:
   body.app .navlinks {
     display: flex; position: fixed; z-index: 60; left: 12px; right: 12px;
     bottom: calc(12px + env(safe-area-inset-bottom, 0px)); margin: 0;
-    background: var(--card); border: 2px solid var(--ink); border-radius: 18px; box-shadow: 0 3px 0 var(--shadow);
+    background: var(--card); border: 1px solid var(--edge); border-radius: 18px; box-shadow: 0 2px 0 var(--shadow);
     padding: 6px; justify-content: space-between; overflow-x: auto;
   }
   body.app .navlinks a { font-size: 13px; padding: 9px 10px; white-space: nowrap; }
@@ -161,8 +162,8 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 800; letter-spacing:
   color: var(--ink-2); border: 2px solid transparent;
 }
 .sub-tab:hover { background: var(--card); color: var(--ink); }
-.sub-tab[aria-current="page"] { background: var(--card); color: var(--ink); border-color: var(--ink); box-shadow: 0 3px 0 var(--shadow); }
-.sub-tab.unit-t i { width: 12px; height: 12px; border-radius: 4px; background: var(--c); border: 1.5px solid var(--ink); }
+.sub-tab[aria-current="page"] { background: var(--card); color: var(--ink); border-color: var(--ink); box-shadow: 0 2px 0 var(--shadow); }
+.sub-tab.unit-t i { width: 12px; height: 12px; border-radius: 4px; background: var(--c); border: 1px solid var(--edge); }
 .sub-tab.unit-t small { font: 700 11px var(--font-mono); color: var(--muted); }
 .sub-tab.add-t { border: 2px dashed var(--line); color: var(--muted); }
 .sub-tab.add-t:hover { border-color: var(--ink); color: var(--ink); }
@@ -174,7 +175,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 800; letter-spacing:
 .sub-tab.add-t.first { border-color: var(--ink); border-style: dashed; color: var(--ink); background: var(--hl-yellow); color: #141414; }
 
 /* add subject dialog */
-.add-dialog { border: 2.5px solid var(--ink); border-radius: 24px; padding: 0; width: min(94vw, 480px); background: var(--card); color: var(--ink); box-shadow: 0 10px 0 var(--shadow); }
+.add-dialog { border: 1px solid var(--edge); border-radius: 24px; padding: 0; width: min(94vw, 480px); background: var(--card); color: var(--ink); box-shadow: 0 4px 0 var(--shadow); }
 .add-dialog::backdrop { background: rgba(20, 20, 20, .45); backdrop-filter: blur(3px); }
 .add-dialog form { padding: 26px; display: grid; gap: 16px; }
 .add-dialog .hand { font-size: 24px; color: var(--muted); transform: rotate(-2deg); display: inline-block; }
@@ -183,14 +184,18 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 800; letter-spacing:
 .field > span { font-weight: 700; font-size: 14px; }
 .field em { font-style: normal; color: var(--muted); font-weight: 500; }
 .field input { font: 600 17px var(--font-body); padding: 13px 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--paper); color: var(--ink); }
-.field input:focus { outline: none; border-color: var(--ink); box-shadow: 0 3px 0 var(--shadow); }
+.field input:focus { outline: none; border-color: var(--ink); box-shadow: 0 2px 0 var(--shadow); }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .chip-b { min-width: 48px; padding: 9px 12px; border-radius: 11px; border: 2px solid var(--line); background: var(--paper); font-weight: 700; cursor: pointer; }
 .chip-b[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
-.swatch { width: 40px; height: 40px; border-radius: 11px; border: 2px solid var(--ink); cursor: pointer; }
+.swatch { width: 40px; height: 40px; border-radius: 11px; border: 1px solid var(--edge); cursor: pointer; }
 .swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--ink); }
 .add-dialog .err { margin: 0; color: var(--bad); font-weight: 600; font-size: 14px; }
 .add-dialog .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
 
 .sub-term { flex: none; align-self: center; font: 700 11px var(--font-mono); letter-spacing: .08em; color: var(--muted); padding: 4px 8px; border-left: 2px solid var(--line); margin-left: 4px; }
 .sub-tab .donemark { font: 700 10.5px var(--font-body); letter-spacing: .04em; text-transform: uppercase; color: var(--good); }
+
+/* lights off: highlighter colours stay bright, so words sitting on a highlighter
+   swipe use dark ink to stay readable (was pale text on a pale swipe) */
+:root[data-theme="dark"] .hl { color: #141414; }
